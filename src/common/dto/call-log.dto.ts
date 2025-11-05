@@ -30,5 +30,13 @@ export class CallLogDto {
   @IsOptional()
   @IsBoolean()
   interacted?: boolean;
+
+  @IsOptional()
+  @IsString()
+  interactorName?: string;
+
+  @IsOptional()
+  @IsNumber()
+  simSlot?: number;
 }
 

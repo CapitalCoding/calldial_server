@@ -32,6 +32,12 @@ export class CallLogEntity {
 
   @Column({ type: 'boolean', default: false })
   interacted: boolean;
+
+  @Column({ type: 'varchar', length: 200, nullable: true })
+  interactorName?: string | null;
+
+  @Column({ type: 'int', nullable: true, default: 0 })
+  simSlot: number;
 }
 
 
