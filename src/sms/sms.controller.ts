@@ -16,8 +16,13 @@ export class SmsController {
 
   @Post('sync')
   async sync(@Req() req: any, @Body() body: SmsSyncRequestDto) {
-    const items = await this.service.upsertMany(req.user.userId, body.items);
-    return { items };
+    const saved = await this.service.upsertMany(req.user.userId, body.items);
+    const mapped = saved.map((entity) => ({
+      ...entity,
+      id: entity.internalId ?? entity.id,
+    }));
+
+    return { items: mapped  };
   }
 }
 

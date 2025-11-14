@@ -22,7 +22,17 @@ export class CallLogsService {
   }
 
   async upsertMany(userId: number, items: Partial<CallLogEntity>[]) {
-    const entities = items.map((i) => this.repo.create({ ...i, user: { id: userId } as any , lastSyncTime: Date.now() }));
+      const entities = items.map((i) => {
+      const { id, ...rest } = i;
+
+      return this.repo.create({
+        ...rest,
+        internalId: id,
+        user: { id: userId } as any,
+        lastSyncTime: Date.now(),
+      });
+    });
+
     return this.repo.save(entities);
   }
 }

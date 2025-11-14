@@ -17,11 +17,18 @@ export class ContactsService {
   }
 
   async upsertMany(userId: number, items: Partial<ContactEntity>[]) {
-    const entities = items.map((i) =>
-      this.repo.create({ ...i, user: { id: userId } as any }),
-    );
-    const saved = await this.repo.save(entities);
-    return saved;
+    const entities = items.map((i) => {
+      const { id, ...rest } = i;
+
+      return this.repo.create({
+        ...rest,
+        internalId: id,
+        user: { id: userId } as any,
+        lastSyncTime: Date.now(),
+      });
+    });
+
+    return this.repo.save(entities);
   }
 }
 

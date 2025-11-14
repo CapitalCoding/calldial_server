@@ -17,7 +17,12 @@ export class ContactsController {
   @Post('sync')
   async sync(@Req() req: any, @Body() body: ContactsSyncRequestDto) {
     const saved = await this.service.upsertMany(req.user.userId, body.items);
-    return { items: saved };
+    const mapped = saved.map((entity) => ({
+      ...entity,
+      id: entity.internalId ?? entity.id,
+    }));
+
+    return { items: mapped  };
   }
 }
 

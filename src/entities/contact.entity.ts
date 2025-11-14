@@ -6,6 +6,9 @@ export class ContactEntity {
   @PrimaryGeneratedColumn()
   id: number;
 
+  @Column({ type: 'int', nullable: false })
+  internalId: number;
+
   @Column({ type: 'varchar', length: 200 })
   name: string;
 

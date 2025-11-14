@@ -20,7 +20,17 @@ export class SmsService {
   }
 
   upsertMany(userId: number, items: Partial<SmsEntity>[]) {
-    const entities = items.map((i) => this.repo.create({ ...i, user: { id: userId } as any }));
+    const entities = items.map((i) => {
+      const { id, ...rest } = i; // remove o id recebido do app
+
+      return this.repo.create({
+        ...rest,
+        internalId: id,
+        user: { id: userId } as any,
+        lastSyncTime: Date.now(),
+      });
+    });
+
     return this.repo.save(entities);
   }
 }
