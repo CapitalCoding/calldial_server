@@ -22,18 +22,35 @@ export class CallLogsService {
   }
 
   async upsertMany(userId: number, items: Partial<CallLogEntity>[]) {
-      const entities = items.map((i) => {
-      const { id, ...rest } = i;
+    const saved: CallLogEntity[] = [];
 
-      return this.repo.create({
-        ...rest,
-        internalId: id,
-        user: { id: userId } as any,
-        lastSyncTime: Date.now(),
+    for (const item of items) {
+      const internalId = item.id; // id do app
+
+      let existing = await this.repo.findOne({
+        where: { internalId, user: { id: userId } },
       });
-    });
 
-    return this.repo.save(entities);
+      if (existing) {
+        // Atualizar registro existente
+        this.repo.merge(existing, {
+          ...item,
+          internalId,
+          lastSyncTime: Date.now(),
+        });
+        saved.push(await this.repo.save(existing));
+      } else {
+        // Criar novo registro
+        const entity = this.repo.create({
+          ...item,
+          internalId,
+          user: { id: userId } as any,
+          lastSyncTime: Date.now(),
+        });
+        saved.push(await this.repo.save(entity));
+      }
+    }
+    return saved;
   }
 }
 

@@ -19,19 +19,35 @@ export class SmsService {
     return qb.getMany();
   }
 
-  upsertMany(userId: number, items: Partial<SmsEntity>[]) {
-    const entities = items.map((i) => {
-      const { id, ...rest } = i; // remove o id recebido do app
+  async upsertMany(userId: number, items: Partial<SmsEntity>[]) {
+    const saved: SmsEntity[] = [];
 
-      return this.repo.create({
-        ...rest,
-        internalId: id,
-        user: { id: userId } as any,
-        lastSyncTime: Date.now(),
+    for (const item of items) {
+      const internalId = item.id;
+
+      let existing = await this.repo.findOne({
+        where: { internalId, user: { id: userId } },
       });
-    });
 
-    return this.repo.save(entities);
+      if (existing) {
+        this.repo.merge(existing, {
+          ...item,
+          internalId,
+          lastSyncTime: Date.now(),
+        });
+        saved.push(await this.repo.save(existing));
+      } else {
+        const entity = this.repo.create({
+          ...item,
+          internalId,
+          user: { id: userId } as any,
+          lastSyncTime: Date.now(),
+        });
+        saved.push(await this.repo.save(entity));
+      }
+    }
+
+    return saved;
   }
 }
 
