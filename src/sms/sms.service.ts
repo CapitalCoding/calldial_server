@@ -26,19 +26,23 @@ export class SmsService {
       const internalId = item.id;
 
       let existing = await this.repo.findOne({
-        where: { internalId, user: { id: userId } },
+        where: { 
+          internalId: item.id, 
+          user: { id: userId } 
+        },
       });
+
+      const { id: _, user, ...cleanItem } = item;
 
       if (existing) {
         this.repo.merge(existing, {
-          ...item,
-          internalId,
+          ...cleanItem,
           lastSyncTime: Date.now(),
         });
         saved.push(await this.repo.save(existing));
       } else {
         const entity = this.repo.create({
-          ...item,
+          ...cleanItem,
           internalId,
           user: { id: userId } as any,
           lastSyncTime: Date.now(),

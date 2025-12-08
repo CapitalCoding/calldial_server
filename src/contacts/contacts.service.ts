@@ -23,13 +23,18 @@ export class ContactsService {
       const internalId = item.id; 
 
       let existing = await this.repo.findOne({
-        where: { internalId, user: { id: userId } },
+        where: { 
+          internalId: item.id, 
+          user: { id: userId } 
+        },
       });
+
+      const { id: _, user, ...cleanItem } = item;
 
       if (existing) {
         // Atualizar registro existente
         this.repo.merge(existing, {
-          ...item,
+          ...cleanItem,
           internalId,
           lastSyncTime: Date.now(),
         });
@@ -37,7 +42,7 @@ export class ContactsService {
       } else {
         // Criar novo registro
         const entity = this.repo.create({
-          ...item,
+          ...cleanItem,
           internalId,
           user: { id: userId } as any,
           lastSyncTime: Date.now(),
